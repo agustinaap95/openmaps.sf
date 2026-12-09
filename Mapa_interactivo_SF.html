@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapeo comunitario - San Francisco, Córdoba</title>
+
+    <!-- Estilos oficiales de Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #ffffff;
+        }
+
+        /* 1. ENCABEZADO SUPERIOR */
+        header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            z-index: 1000;
+        }
+
+        .header-texto h1 {
+            font-size: 1.4rem;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .header-texto p {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .header-botones {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* 2. CONTENEDOR PRINCIPAL */
+        .contenedor-principal {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 80px);
+        }
+
+        /* 3. BARRA LATERAL IZQUIERDA (15%) */
+        aside {
+            width: 15%;
+            min-width: 220px;
+            background-color: #ffffff;
+            border-right: 1px solid #e0e0e0;
+            padding: 20px 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .seccion-lateral h3 {
+            font-size: 0.95rem;
+            color: #111827;
+            margin-bottom: 8px;
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 4px;
+        }
+
+        .seccion-lateral p {
+            font-size: 0.85rem;
+            color: #4b5563;
+            line-height: 1.4;
+        }
+
+        .lista-filtros {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .filtro-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            color: #374151;
+            cursor: pointer;
+        }
+
+        .filtro-item input {
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primario {
+            background-color: #2563eb;
+            color: white;
+        }
+        .btn-primario:hover { background-color: #1d4ed8; }
+
+        .btn-secundario {
+            background-color: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+        .btn-secundario:hover { background-color: #e5e7eb; }
+
+        .btn-bloque {
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        /* 4. MAPA (Costado derecho inferior - 85%) */
+        #mapa {
+            flex: 1;
+            height: 100%;
+            width: 85%;
+        }
+
+        @media (max-width: 768px) {
+            .contenedor-principal { flex-direction: column; }
+            aside { width: 100%; height: 35%; border-right: none; border-bottom: 1px solid #e0e0e0; }
+            #mapa { width: 100%; height: 65%; }
+            header { flex-direction: column; align-items: flex-start; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ENCABEZADO SUPERIOR -->
+    <header>
+        <div class="header-texto">
+            <h1>Mapeo comunitario - San Francisco, Córdoba</h1>
+            <p>Mapa interactivo de espacios que luchan por causas sociales y en defensa de los animales</p>
+        </div>
+        <div class="header-botones">
+            <button class="btn btn-secundario" onclick="centrarMapa()">Centrar Mapa</button>
+            <a href="PEGAR FORMULARIO AQUÍ" target="_blank" rel="noopener noreferrer" class="btn btn-primario" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center;">Sumá tu Punto</a>    
+        </header>
+
+    <!-- CUERPO INFERIOR -->
+    <div class="contenedor-principal">
+
+        <!-- BARRA LATERAL IZQUIERDA (15%) -->
+        <aside>
+            <div class="seccion-lateral">
+                <h3>Capas del Mapa</h3>
+                <div class="lista-filtros">
+                    <label class="filtro-item">
+                        <input type="checkbox" id="chk-centros" checked onchange="toggleCapa('centros')">
+                        <span>🏛️ Centros vecinales</span>
+                    </label>
+                    <label class="filtro-item">
+                        <input type="checkbox" id="chk-lineas" checked onchange="toggleCapa('lineas')">
+                        <span>〰️ Líneas (ejemplo)</span>
+                    </label>
+                    <label class="filtro-item">
+                        <input type="checkbox" id="chk-poligonos" checked onchange="toggleCapa('poligonos')">
+                        <span>⬡ Polígonos (ejemplo)</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="seccion-lateral">
+                <h3>Descripción</h3>
+                <p>Capa cargada desde GeoJSON con centros vecinales relevados en San Francisco, Córdoba.</p>
+                <p style="margin-top: 8px;">Hacé clic en un marcador para ver su nombre y dirección.</p>
+            </div>
+
+            <div class="seccion-lateral">
+                <h3>Acciones</h3>
+                <button class="btn btn-secundario btn-bloque" onclick="mostrarTodas()">Mostrar todas</button>
+                <button class="btn btn-secundario btn-bloque" onclick="ocultarTodas()">Ocultar todas</button>
+            </div>
+        </aside>
+
+        <!-- MAPA -->
+        <div id="mapa"></div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // 1. INICIALIZAR MAPA EN SAN FRANCISCO, CÓRDOBA
+        const coordsSanFrancisco = [-31.4320, -62.0880];
+        const zoomInicial = 13;
+
+        const map = L.map('mapa').setView(coordsSanFrancisco, zoomInicial);
+
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // 2. TU GEOJSON DE CENTROS VECINALES
+        const geojsonCentrosVecinales = {
+            "type": "FeatureCollection",
+            "generator": "overpass-turbo",
+            "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
+            "timestamp": "2026-12-07T20:37:50Z",
+            "name": "centros_vecinales",
+            "features": [
+                {"type":"Feature","id":"node/14404360729","properties":{"@id":"node/14404360729","addr:city":"San Francisco","addr:housenumber":"450","addr:postcode":"2400","addr:street":"Rioja","amenity":"community_centre","community_centre":"centro_vecinal","name":"Centro Vecinal Barrio La Milka","addr:country":"AR"},"geometry":{"type":"Point","coordinates":[-62.0748518,-31.4445943]}},
+                {"type":"Feature","id":"node/14404360730","properties":{"@id":"node/14404360730","addr:city":"San Francisco","addr:housenumber":"505","addr:postcode":"2400","addr:street":"López y Planes","amenity":"community_centre","community_centre":"centro_vecinal","name":"Centro Vecinal Barrio Sarmiento","addr:country":"AR"},"geometry":{"type":"Point","coordinates":[-62.0741303,-31.4405101]}},
+                {"type":"Feature","id":"node/14404360731","properties":{"@id":"node/14404360731","addr:city":"San Francisco","addr:housenumber":"577","addr:postcode":"2400","addr:street":"Las Malvinas","amenity":"community_centre","community_centre":"centro_vecinal","name":"Centro Vecinal Barrio Hospital","addr:country":"AR"},"geometry":{"type":"Point","coordinates":[-62.0716006,-31.4305706]}},
+                {"type":"Feature","id":"node/14404360733","properties":{"@id":"node/14404360733","addr:city":"San Francisco","addr:housenumber":"2653","addr:postcode":"2400","addr:street":"Rioja","amenity":"community_centre","community_centre":"centro_vecinal","name":"Centro Vecinal Barrio Jardín","addr:country":"AR"},"geometry":{"type":"Point","coordinates":[-62.0983154,-31.4408191]}},
+                {"type":"Feature","id":"node/14404360734","properties":{"@id":"node/14404360734","addr:city":"San Francisco","addr:housenumber":"1058","addr:postcode":"2400","addr:street":"Honduras","amenity":"community_centre","community_centre":"centro_vecinal","name":"Centro Vecinal Barrio 20 de Junio","addr:country":"AR"},"geometry":{"type":"Point","coordinates":[-62.102479,-31.4164692]}},
+                {"type":"Feature","id":"node/14404360736","properties":{"@id":"node/14404360736","addr:city":"San Francisco","addr:housenumber":"1486","addr:postcode":"2400","addr:street":"Santiago Cabral","amenity":"community_centre","community_centre":"centro_vecinal","name":"Centro Vecinal 9 de Septiembre","addr:country":"AR"},"geometry":{"type":"Point","coordinates":[-62.1067203,-31.4401463]}}
+            ]
+        };
+
+        // Convertir el GeoJSON en una capa de Leaflet con popups automáticos
+        const capaCentros = L.geoJSON(geojsonCentrosVecinales, {
+            onEachFeature: function (feature, layer) {
+                const p = feature.properties || {};
+                const nombre = p.name || "Centro Vecinal";
+                const calle = p["addr:street"] || "";
+                const numero = p["addr:housenumber"] || "";
+                const direccion = `${calle} ${numero}`.trim();
+
+                let contenidoPopup = `<b>${nombre}</b>`;
+                if (direccion) {
+                    contenidoPopup += `<br>📍 ${direccion}`;
+                }
+                layer.bindPopup(contenidoPopup);
+            }
+        }).addTo(map);
+
+
+        // 3. FUNCIONES DE FILTROS Y BOTONES
+        function toggleCapa(tipo) {
+            if (tipo === 'centros') {
+                document.getElementById('chk-centros').checked ? map.addLayer(capaCentros) : map.removeLayer(capaCentros);
+            } else if (tipo === 'lineas') {
+                document.getElementById('chk-lineas').checked ? map.addLayer(capaLineas) : map.removeLayer(capaLineas);
+            } else if (tipo === 'poligonos') {
+                document.getElementById('chk-poligonos').checked ? map.addLayer(capaPoligonos) : map.removeLayer(capaPoligonos);
+            }
+        }
+
+        function centrarMapa() {
+            map.setView(coordsSanFrancisco, zoomInicial);
+        }
+
+        function ajustarACentros() {
+            if (capaCentros.getLayers().length > 0) {
+                map.fitBounds(capaCentros.getBounds(), { padding: [40, 40] });
+            }
+        }
+
+        function mostrarTodas() {
+            document.getElementById('chk-centros').checked = true;
+            document.getElementById('chk-lineas').checked = true;
+            document.getElementById('chk-poligonos').checked = true;
+            map.addLayer(capaCentros);
+            map.addLayer(capaLineas);
+            map.addLayer(capaPoligonos);
+        }
+
+        function ocultarTodas() {
+            document.getElementById('chk-centros').checked = false;
+            document.getElementById('chk-lineas').checked = false;
+            document.getElementById('chk-poligonos').checked = false;
+            map.removeLayer(capaCentros);
+            map.removeLayer(capaLineas);
+            map.removeLayer(capaPoligonos);
+        }
+    </script>
+</body>
+</html>
