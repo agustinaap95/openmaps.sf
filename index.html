@@ -336,8 +336,10 @@
         });
 
         const baseMaps = {
-            "ArcGIS Satélite": esriSatelite,
-            "OpenStreetMap": osmStandard
+            "ESRI Satélite": esriSatelite,
+            "ESRI Dark Gray": esriDarkGray,
+            "ESRI Light Gray": esriLightGray
+            "OpenStreetMap": osmStandard,
         };
 
         L.control.layers(baseMaps).addTo(map);
