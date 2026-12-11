@@ -274,4 +274,124 @@
                         <span>🏛️ Centros vecinales</span>
                     </label>
                     <label class="filtro-item">
-                        <input type="checkbox" id="chk
+                        <input type="checkbox" id="chk-lineas" checked onchange="toggleCapa('lineas')">
+                        <span>〰️ Líneas (ejemplo)</span>
+                    </label>
+                    <label class="filtro-item">
+                        <input type="checkbox" id="chk-poligonos" checked onchange="toggleCapa('poligonos')">
+                        <span>⬡ Polígonos (ejemplo)</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="seccion-lateral">
+                <h3>Sobre este mapa</h3>
+                <p>Espacio para visibilizar y conectar redes de ayuda en San Francisco: refugios de animales, atención veterinaria, merenderos, comedores comunitarios, puntos de donación, entre otros.</p>
+                <p style="margin-top: 10px;"><strong>¿Conocés algún otro lugar que no este mapeado?</strong> Sumalo haciendo clic en el botón <em>"Suma tu punto"</em> de arriba, completa el formulario y lo subimos!</p>
+            </div>
+
+            <div class="seccion-lateral">
+                <h3>Acciones</h3>
+                <button class="btn btn-secundario btn-bloque" onclick="mostrarTodas()">Mostrar todas</button>
+                <button class="btn btn-secundario btn-bloque" onclick="ocultarTodas()">Ocultar todas</button>
+            </div>
+        </aside>
+
+        <!-- MAPA -->
+        <div id="mapa"></div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // 1. INICIALIZAR MAPA EN SAN FRANCISCO, CÓRDOBA Y CAPAS BASE
+        const coordsSanFrancisco = [-31.4320, -62.0880];
+        const zoomInicial = 13;
+
+        const esriSatelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+        });
+
+        const osmStandard = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: 'OSM contributor'
+        });
+
+        const map = L.map('mapa', {
+            center: coordsSanFrancisco,
+            zoom: zoomInicial,
+            layers: [esriSatelite]
+        });
+
+        const baseMaps = {
+            "ArcGIS Satélite": esriSatelite,
+            "OpenStreetMap": osmStandard
+        };
+
+        L.control.layers(baseMaps).addTo(map);
+
+        // 2. TU GEOJSON DE CENTROS VECINALES
+        const geojsonCentrosVecinales = {
+            "type": "FeatureCollection",
+            "generator": "overpass-turbo",
+            "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
+            "timestamp": "2026-12-07T20:37:50Z",
+            "name": "centros_vecinales",
+            "features": [
+                {"type":"Feature","id":"node/14404360729","properties":{"@id":"node/14404360729","addr:city":"San Francisco","addr:housenumber":"450","addr:postcode":"2400","addr:street":"Rioja","amenity":"community_centre","community_centre":"centro_vecinal","name":"Centro Vecinal Barrio La Milka","addr:country":"AR"},"geometry":{"type":"Point","coordinates":[-62.0748518,-31.4445943]}},
+                {"type":"Feature","id":"node/14404360730","properties":{"@id":"node/14404360730","addr:city":"San Francisco","addr:housenumber":"505","addr:postcode":"2400","addr:street":"López y Planes","amenity":"community_centre","community_centre":"centro_vecinal","name":"Centro Vecinal Barrio Sarmiento","addr:country":"AR"},"geometry":{"type":"Point","coordinates":[-62.0741303,-31.4405101]}},
+                {"type":"Feature","id":"node/14404360731","properties":{"@id":"node/14404360731","addr:city":"San Francisco","addr:housenumber":"577","addr:postcode":"2400","addr:street":"Las Malvinas","amenity":"community_centre","community_centre":"centro_vecinal","name":"Centro Vecinal Barrio Hospital","addr:country":"AR"},"geometry":{"type":"Point","coordinates":[-62.0716006,-31.4305706]}},
+                {"type":"Feature","id":"node/14404360733","properties":{"@id":"node/14404360733","addr:city":"San Francisco","addr:housenumber":"2653","addr:postcode":"2400","addr:street":"Rioja","amenity":"community_centre","community_centre":"centro_vecinal","name":"Centro Vecinal Barrio Jardín","addr:country":"AR"},"geometry":{"type":"Point","coordinates":[-62.0983154,-31.4408191]}},
+                {"type":"Feature","id":"node/14404360734","properties":{"@id":"node/14404360734","addr:city":"San Francisco","addr:housenumber":"1058","addr:postcode":"2400","addr:street":"Honduras","amenity":"community_centre","community_centre":"centro_vecinal","name":"Centro Vecinal Barrio 20 de Junio","addr:country":"AR"},"geometry":{"type":"Point","coordinates":[-62.102479,-31.4164692]}},
+                {"type":"Feature","id":"node/14404360736","properties":{"@id":"node/14404360736","addr:city":"San Francisco","addr:housenumber":"1486","addr:postcode":"2400","addr:street":"Santiago Cabral","amenity":"community_centre","community_centre":"centro_vecinal","name":"Centro Vecinal 9 de Septiembre","addr:country":"AR"},"geometry":{"type":"Point","coordinates":[-62.1067203,-31.4401463]}}
+            ]
+        };
+
+        // Convertir el GeoJSON en una capa de Leaflet con popups automáticos
+        const capaCentros = L.geoJSON(geojsonCentrosVecinales, {
+            onEachFeature: function (feature, layer) {
+                const p = feature.properties || {};
+                const nombre = p.name || "Centro Vecinal";
+                const calle = p["addr:street"] || "";
+                const numero = p["addr:housenumber"] || "";
+                const direccion = `${calle} ${numero}`.trim();
+
+                let contenidoPopup = `<b>${nombre}</b>`;
+                if (direccion) {
+                    contenidoPopup += `<br>📍 ${direccion}`;
+                }
+                layer.bindPopup(contenidoPopup);
+            }
+        }).addTo(map);
+
+        // 3. FUNCIONES DE FILTROS Y BOTONES
+        function toggleCapa(tipo) {
+            if (tipo === 'centros') {
+                document.getElementById('chk-centros').checked ? map.addLayer(capaCentros) : map.removeLayer(capaCentros);
+            }
+        }
+
+        function centrarMapa() {
+            map.setView(coordsSanFrancisco, zoomInicial);
+        }
+
+        function ajustarACentros() {
+            if (capaCentros.getLayers().length > 0) {
+                map.fitBounds(capaCentros.getBounds(), { padding: [40, 40] });
+            }
+        }
+
+        function mostrarTodas() {
+            document.getElementById('chk-centros').checked = true;
+            map.addLayer(capaCentros);
+        }
+
+        function ocultarTodas() {
+            document.getElementById('chk-centros').checked = false;
+            map.removeLayer(capaCentros);
+        }
+    </script>
+</body>
+</html>
