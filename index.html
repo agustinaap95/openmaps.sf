@@ -5,15 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mapeo comunitario - San Francisco, Córdoba</title>
 
+    <!-- Fuente moderna y amigable (Google Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <!-- Estilos oficiales de Leaflet -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
     <style>
+        :root {
+            --bg-blanco: #ffffff;
+            --bg-suave: #f8fafc;
+            --borde: #e5e7eb;
+            --texto-principal: #111827;
+            --texto-secundario: #4b5563;
+            --texto-suave: #6b7280;
+            --acento: #0f766e;
+            --acento-hover: #115e59;
+            --acento-suave: #f0fdfa;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         body {
@@ -21,132 +38,212 @@
             flex-direction: column;
             height: 100vh;
             overflow: hidden;
-            background-color: #ffffff;
+            background-color: var(--bg-blanco);
+            color: var(--texto-principal);
         }
 
         /* 1. ENCABEZADO SUPERIOR */
         header {
-            background-color: #ffffff;
-            border-bottom: 1px solid #e0e0e0;
-            padding: 15px 25px;
+            background-color: var(--bg-blanco);
+            border-bottom: 1px solid var(--borde);
+            padding: 16px 28px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 20px;
             flex-shrink: 0;
             z-index: 1000;
+            box-shadow: 0 1px 6px rgba(15, 23, 42, 0.04);
         }
 
         .header-texto h1 {
-            font-size: 1.4rem;
-            color: #1f2937;
-            margin-bottom: 4px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--texto-principal);
+            margin-bottom: 3px;
         }
 
         .header-texto p {
-            font-size: 0.9rem;
-            color: #6b7280;
+            font-size: 0.88rem;
+            color: var(--texto-suave);
         }
 
         .header-botones {
             display: flex;
+            align-items: center;
             gap: 10px;
+            flex-shrink: 0;
         }
 
         /* 2. CONTENEDOR PRINCIPAL */
         .contenedor-principal {
             display: flex;
             flex: 1;
-            height: calc(100vh - 80px);
+            min-height: 0;
         }
 
         /* 3. BARRA LATERAL IZQUIERDA (15%) */
         aside {
             width: 15%;
-            min-width: 220px;
-            background-color: #ffffff;
-            border-right: 1px solid #e0e0e0;
-            padding: 20px 15px;
+            min-width: 245px;
+            background-color: var(--bg-blanco);
+            border-right: 1px solid var(--borde);
+            padding: 22px 18px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 22px;
         }
 
         .seccion-lateral h3 {
-            font-size: 0.95rem;
-            color: #111827;
-            margin-bottom: 8px;
-            border-bottom: 2px solid #2563eb;
-            padding-bottom: 4px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--acento);
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--borde);
         }
 
         .seccion-lateral p {
-            font-size: 0.85rem;
-            color: #4b5563;
-            line-height: 1.4;
+            font-size: 0.84rem;
+            color: var(--texto-secundario);
+            line-height: 1.55;
         }
 
         .lista-filtros {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
         }
 
         .filtro-item {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 0.88rem;
-            color: #374151;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background-color: var(--bg-suave);
+            border: 1px solid transparent;
+            font-size: 0.86rem;
+            font-weight: 500;
+            color: var(--texto-principal);
             cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .filtro-item:hover {
+            background-color: var(--acento-suave);
+            border-color: #99f6e4;
         }
 
         .filtro-item input {
             cursor: pointer;
             width: 16px;
             height: 16px;
+            accent-color: var(--acento);
         }
 
         .btn {
-            padding: 8px 14px;
-            border: none;
-            border-radius: 6px;
-            font-size: 0.85rem;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-size: 0.84rem;
             font-weight: 600;
             cursor: pointer;
-            transition: background-color 0.2s;
+            transition: all 0.15s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 6px;
         }
 
         .btn-primario {
-            background-color: #2563eb;
-            color: white;
+            background-color: var(--acento);
+            color: #ffffff;
+            border: 1px solid var(--acento);
+            box-shadow: 0 2px 6px rgba(15, 118, 110, 0.18);
         }
-        .btn-primario:hover { background-color: #1d4ed8; }
+
+        .btn-primario:hover {
+            background-color: var(--acento-hover);
+            border-color: var(--acento-hover);
+            transform: translateY(-1px);
+        }
 
         .btn-secundario {
-            background-color: #f3f4f6;
-            color: #374151;
-            border: 1px solid #d1d5db;
+            background-color: var(--bg-blanco);
+            color: var(--texto-secundario);
+            border: 1px solid var(--borde);
         }
-        .btn-secundario:hover { background-color: #e5e7eb; }
+
+        .btn-secundario:hover {
+            background-color: var(--bg-suave);
+            color: var(--texto-principal);
+            border-color: #cbd5e1;
+        }
 
         .btn-bloque {
             width: 100%;
-            margin-top: 5px;
+            margin-top: 6px;
         }
 
         /* 4. MAPA (Costado derecho inferior - 85%) */
         #mapa {
             flex: 1;
             height: 100%;
-            width: 85%;
+            background-color: #f1f5f9;
+        }
+
+        /* Popups de Leaflet más limpios */
+        .leaflet-popup-content-wrapper {
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15);
+            padding: 4px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .leaflet-popup-content {
+            margin: 10px 12px;
+            font-size: 0.85rem;
+            line-height: 1.45;
+            color: var(--texto-principal);
         }
 
         @media (max-width: 768px) {
-            .contenedor-principal { flex-direction: column; }
-            aside { width: 100%; height: 35%; border-right: none; border-bottom: 1px solid #e0e0e0; }
-            #mapa { width: 100%; height: 65%; }
-            header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            body {
+                overflow: auto;
+                height: auto;
+            }
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 14px 18px;
+            }
+            .header-botones {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            .header-botones .btn {
+                flex: 1;
+            }
+            .contenedor-principal {
+                flex-direction: column;
+                height: auto;
+            }
+            aside {
+                width: 100%;
+                min-width: 0;
+                border-right: none;
+                border-bottom: 1px solid var(--borde);
+            }
+            #mapa {
+                width: 100%;
+                height: 65vh;
+            }
         }
     </style>
 </head>
@@ -160,8 +257,9 @@
         </div>
         <div class="header-botones">
             <button class="btn btn-secundario" onclick="centrarMapa()">Centrar Mapa</button>
-            <a href="PEGAR FORMULARIO AQUÍ" target="_blank" rel="noopener noreferrer" class="btn btn-primario" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center;">Sumá tu Punto</a>    
-        </header>
+            <a href="PEGAR FORMULARIO AQUÍ" target="_blank" rel="noopener noreferrer" class="btn btn-primario">Sumá tu Punto</a>
+        </div>
+    </header>
 
     <!-- CUERPO INFERIOR -->
     <div class="contenedor-principal">
@@ -215,7 +313,7 @@
 
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
             maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
         }).addTo(map);
 
         // 2. TU GEOJSON DE CENTROS VECINALES
@@ -252,15 +350,10 @@
             }
         }).addTo(map);
 
-
         // 3. FUNCIONES DE FILTROS Y BOTONES
         function toggleCapa(tipo) {
             if (tipo === 'centros') {
                 document.getElementById('chk-centros').checked ? map.addLayer(capaCentros) : map.removeLayer(capaCentros);
-            } else if (tipo === 'lineas') {
-                document.getElementById('chk-lineas').checked ? map.addLayer(capaLineas) : map.removeLayer(capaLineas);
-            } else if (tipo === 'poligonos') {
-                document.getElementById('chk-poligonos').checked ? map.addLayer(capaPoligonos) : map.removeLayer(capaPoligonos);
             }
         }
 
@@ -276,20 +369,12 @@
 
         function mostrarTodas() {
             document.getElementById('chk-centros').checked = true;
-            document.getElementById('chk-lineas').checked = true;
-            document.getElementById('chk-poligonos').checked = true;
             map.addLayer(capaCentros);
-            map.addLayer(capaLineas);
-            map.addLayer(capaPoligonos);
         }
 
         function ocultarTodas() {
             document.getElementById('chk-centros').checked = false;
-            document.getElementById('chk-lineas').checked = false;
-            document.getElementById('chk-poligonos').checked = false;
             map.removeLayer(capaCentros);
-            map.removeLayer(capaLineas);
-            map.removeLayer(capaPoligonos);
         }
     </script>
 </body>
